@@ -1,0 +1,44 @@
+version: '3.8'
+
+# Dual MongoDB setup: Production + Development
+# Production DB runs on default port 27017
+# Development DB runs on port 27018
+
+services:
+  # ===== PRODUCTION MongoDB =====
+  mongo-prod:
+    image: mongo:7
+    container_name: payroll-mongodb-prod
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - payroll_prod_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=mobilise_payroll_v3
+    networks:
+      - payroll-network
+
+  # ===== DEVELOPMENT MongoDB =====
+  mongo-dev:
+    image: mongo:7
+    container_name: payroll-mongodb-dev
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - payroll_dev_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=mobilise_payroll_dev
+    networks:
+      - payroll-network
+
+volumes:
+  payroll_prod_data:
+    driver: local
+  payroll_dev_data:
+    driver: local
+
+networks:
+  payroll-network:
+    driver: bridge
